@@ -1,4 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import AuroraBackdrop from './components/AuroraBackdrop';
+import CyberMorph from './components/CyberMorph';
+import VaultRings from './components/VaultRings';
+import MatrixRain from './components/MatrixRain';
 import {
   Shield,
   ShieldCheck,
@@ -34,7 +38,9 @@ import {
   LogOut,
   KeyRound,
   Wifi,
-  WifiOff
+  WifiOff,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { SOCPlatformView } from './components/SOCPlatformView';
 
@@ -673,6 +679,7 @@ export default function App() {
   );
   const [loginUsername, setLoginUsername] = useState<string>('');
   const [loginPassword, setLoginPassword] = useState<string>('');
+  const [showLoginPassword, setShowLoginPassword] = useState<boolean>(false);
   const [loginError, setLoginError] = useState<string>('');
   const [loginLoading, setLoginLoading] = useState<boolean>(false);
 
@@ -857,34 +864,61 @@ export default function App() {
     };
   }, [activePortalView, adminToken, fetchSOCDashboard]);
 
-  // Apple-style scroll reveal: observe every `.reveal-on-scroll` section and
-  // flip it to visible (triggering the CSS fade/ease-up transition) the first
-  // time it enters the viewport. Re-runs when the marketing site mounts.
+  // Apple-style scroll reveal. Sections fade/ease up as a whole, and every
+  // claymorphism card inside them enters on its own: rising, un-blurring and
+  // scaling up with a small stagger between neighbours, instead of the whole
+  // block popping in at once.
   useEffect(() => {
-    if (activePortalView !== 'website') return;
-    const timer = setTimeout(() => {
-      const nodes = document.querySelectorAll('.reveal-on-scroll');
-      if (!nodes.length) return;
-      const observer = new IntersectionObserver(
+    if (activePortalView !== 'website' && activePortalView !== 'admin' && activePortalView !== 'soc') return;
+    let sectionObserver: IntersectionObserver | null = null;
+    let cardObserver: IntersectionObserver | null = null;
+    const timers: number[] = [];
+
+    const timer = window.setTimeout(() => {
+      sectionObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               entry.target.classList.add('is-visible');
-              observer.unobserve(entry.target);
+              sectionObserver?.unobserve(entry.target);
             }
           });
         },
-        { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+        { threshold: 0.08, rootMargin: '0px 0px -8% 0px' }
       );
-      nodes.forEach((node) => observer.observe(node));
-      (window as any).__cyvantaRevealObserver = observer;
+      document.querySelectorAll('.reveal-on-scroll').forEach((n) => sectionObserver?.observe(n));
+
+      cardObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target as HTMLElement;
+            const siblings = el.parentElement
+              ? Array.from(el.parentElement.children).filter((s) => s.classList.contains('clay-card'))
+              : [el];
+            const delay = (Math.max(0, siblings.indexOf(el)) % 4) * 110;
+            el.style.transitionDelay = `${delay}ms`;
+            el.classList.add('is-in');
+            timers.push(window.setTimeout(() => { el.style.transitionDelay = ''; }, delay + 1200));
+            cardObserver?.unobserve(el);
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+      );
+      document.querySelectorAll<HTMLElement>('main .clay-card').forEach((el) => {
+        if (el.classList.contains('is-in')) return;
+        el.classList.add('card-enter');
+        cardObserver?.observe(el);
+      });
     }, 60);
+
     return () => {
       clearTimeout(timer);
-      const existing = (window as any).__cyvantaRevealObserver as IntersectionObserver | undefined;
-      existing?.disconnect();
+      timers.forEach((t) => clearTimeout(t));
+      sectionObserver?.disconnect();
+      cardObserver?.disconnect();
     };
-  }, [activePortalView]);
+  }, [activePortalView, adminToken]);
 
   // Smooth Scroll Helper
   const scrollToSection = (sectionId: string) => {
@@ -902,6 +936,32 @@ export default function App() {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
+
+  // Liquid-glass hover tracking: positions the CSS radial highlight at the
+  // cursor for any element carrying the `.liquid-glass` class.
+  const handleLiquidGlassMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    e.currentTarget.style.setProperty('--mx', `${x}%`);
+    e.currentTarget.style.setProperty('--my', `${y}%`);
+  };
+
+  // Global liquid-glass tracking: any element with `.liquid-glass` anywhere in
+  // the app (including inside SOCPlatformView) gets its highlight positioned
+  // at the cursor, without each button needing its own onMouseMove.
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const target = e.target instanceof Element ? e.target.closest<HTMLElement>('.liquid-glass') : null;
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      target.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`);
+      target.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`);
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    return () => document.removeEventListener('pointermove', onMove);
+  }, []);
 
   // Pre-select service in contact form and scroll
   const handleSelectServiceForInquiry = (serviceTitle: string) => {
@@ -1158,6 +1218,22 @@ export default function App() {
         }}
       />
 
+      {/* Flowing blue/indigo/violet light ribbons that react to scrolling */}
+      {activePortalView === 'website' && <AuroraBackdrop />}
+
+      {/* Scroll-driven particle object that morphs shield -> globe -> radar -> lock -> AI chip -> verified shield */}
+      {activePortalView === 'website' && <CyberMorph />}
+
+      {/* Admin portal: violet-led ribbons + a rotating 'secured vault' dial behind the sign-in card */}
+      {activePortalView === 'admin' && <AuroraBackdrop variant="admin" />}
+      {activePortalView === 'admin' && <VaultRings mode={adminToken ? 'dashboard' : 'login'} />}
+      {/* Blue-to-violet digital rain on the signed-in dashboard; intensifies while scrolling */}
+      {activePortalView === 'admin' && !!adminToken && <MatrixRain />}
+
+      {/* SOC monitor: cyan-led telemetry ribbons + the same scroll-reactive digital rain */}
+      {activePortalView === 'soc' && <AuroraBackdrop variant="soc" />}
+      {activePortalView === 'soc' && <MatrixRain />}
+
       {/* ================================================================= */}
       {/* NAVIGATION HEADER                                                 */}
       {/* ================================================================= */}
@@ -1167,7 +1243,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => scrollToSection('home')}
-            className="flex items-center gap-3 text-left group focus:outline-none"
+            className="liquid-glass flex items-center gap-3 text-left group focus:outline-none"
           >
             <CyvantaLogo className="w-9 h-9 transition-transform duration-300 group-hover:scale-105" />
             <div>
@@ -1194,10 +1270,11 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                onMouseMove={handleLiquidGlassMove}
+                className={`liquid-glass px-3 py-2 text-sm font-medium rounded-lg border border-transparent transition-colors ${
                   activePortalView === 'website'
-                    ? 'text-slate-300 hover:text-white hover:bg-slate-800/50'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                    ? 'text-slate-300 hover:text-white'
+                    : 'text-slate-400 hover:text-white'
                 }`}
               >
                 {item.label}
@@ -1210,7 +1287,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActivePortalView('soc')}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider border transition-all ${
+              onMouseMove={handleLiquidGlassMove}
+              className={`liquid-glass inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider border transition-all ${
                 activePortalView === 'soc'
                   ? 'bg-sky-500/20 text-sky-300 border-sky-400/60 shadow-sm'
                   : 'bg-slate-900/90 text-slate-300 border-slate-700/80 hover:border-sky-500/50 hover:text-white'
@@ -1223,7 +1301,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActivePortalView('admin')}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider border transition-all ${
+              onMouseMove={handleLiquidGlassMove}
+              className={`liquid-glass inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono uppercase tracking-wider border transition-all ${
                 activePortalView === 'admin'
                   ? 'bg-blue-600/30 text-sky-200 border-blue-400/60 shadow-sm'
                   : 'bg-slate-900/90 text-slate-300 border-slate-700/80 hover:border-blue-500/50 hover:text-white'
@@ -1236,7 +1315,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => scrollToSection('contact')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 border border-blue-500/50 shadow-sm shadow-blue-950/50 transition-all"
+              onMouseMove={handleLiquidGlassMove}
+              className="liquid-glass inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-br from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 border border-blue-500/50 shadow-sm shadow-blue-950/50 transition-all"
             >
               <span>Contact Our Team</span>
               <ChevronRight className="w-4 h-4" />
@@ -1249,7 +1329,7 @@ export default function App() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-expanded={mobileMenuOpen}
             aria-label="Toggle navigation menu"
-            className="md:hidden p-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-800"
+            className="liquid-glass md:hidden p-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 border border-slate-800"
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -1271,7 +1351,7 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800/70 hover:text-sky-400 transition-colors flex items-center justify-between"
+                className="liquid-glass w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-200 hover:bg-slate-800/70 hover:text-sky-400 transition-colors flex items-center justify-between"
               >
                 <span>{item.label}</span>
                 <ChevronRight className="w-4 h-4 text-slate-500" />
@@ -1284,7 +1364,7 @@ export default function App() {
                   setMobileMenuOpen(false);
                   setActivePortalView('soc');
                 }}
-                className="py-2.5 px-3 rounded-lg text-xs font-mono uppercase text-center bg-slate-900 border border-slate-700 text-sky-300"
+                className="liquid-glass py-2.5 px-3 rounded-lg text-xs font-mono uppercase text-center bg-slate-900 border border-slate-700 text-sky-300"
               >
                 SOC Monitor
               </button>
@@ -1294,7 +1374,7 @@ export default function App() {
                   setMobileMenuOpen(false);
                   setActivePortalView('admin');
                 }}
-                className="py-2.5 px-3 rounded-lg text-xs font-mono uppercase text-center bg-slate-900 border border-slate-700 text-slate-200"
+                className="liquid-glass py-2.5 px-3 rounded-lg text-xs font-mono uppercase text-center bg-slate-900 border border-slate-700 text-slate-200"
               >
                 Admin Portal
               </button>
@@ -1303,7 +1383,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => scrollToSection('contact')}
-                className="w-full py-2.5 px-4 rounded-lg text-sm font-semibold text-center bg-blue-600 text-white hover:bg-blue-500"
+                className="liquid-glass w-full py-2.5 px-4 rounded-lg text-sm font-semibold text-center bg-blue-600 text-white hover:bg-blue-500"
               >
                 Contact Our Team
               </button>
@@ -1331,15 +1411,15 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActivePortalView('website')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white"
+                className="liquid-glass inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white"
               >
                 <span>Back to Main Website</span>
               </button>
             </div>
 
-            <div className="max-w-md mx-auto p-6 sm:p-8 rounded-2xl bg-[#080F23] border border-slate-800 shadow-2xl space-y-6">
+            <div className="clay-card max-w-md mx-auto p-6 sm:p-8 rounded-2xl bg-[#080F23] border border-slate-800 shadow-2xl space-y-6">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-blue-600/10 border border-blue-500/30 text-sky-400">
+                <div className="clay-card p-3 rounded-xl bg-blue-600/10 border border-blue-500/30 text-sky-400">
                   <Lock className="w-6 h-6" />
                 </div>
                 <div>
@@ -1380,19 +1460,32 @@ export default function App() {
                   >
                     Password
                   </label>
-                  <input
-                    id="socLoginPassword"
-                    type="password"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="••••••••••••••••"
-                    className="w-full px-4 py-2.5 rounded-lg bg-[#050A18] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400"
-                  />
+                  <div className="relative">
+                    <input
+                      id="socLoginPassword"
+                      type={showLoginPassword ? 'text' : 'password'}
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="••••••••••••••••"
+                      autoComplete="current-password"
+                      className="w-full pl-4 pr-12 py-2.5 rounded-lg bg-[#050A18] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginPassword((v) => !v)}
+                      aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showLoginPassword}
+                      title={showLoginPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-sky-300 hover:bg-slate-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 transition-colors"
+                    >
+                      {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <button
                   type="submit"
                   disabled={loginLoading}
-                  className="w-full py-3 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 transition-colors"
+                  className="liquid-glass w-full py-3 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 transition-colors"
                 >
                   {loginLoading ? 'Authenticating with FastAPI Backend...' : 'Sign In to SOC Platform'}
                 </button>
@@ -1432,7 +1525,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={handleAdminLogout}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-500/40"
+                  className="liquid-glass inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-mono bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-500/40"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Sign Out</span>
@@ -1441,7 +1534,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActivePortalView('website')}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white"
+                className="liquid-glass inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white"
               >
                 <span>Back to Main Website</span>
               </button>
@@ -1449,9 +1542,9 @@ export default function App() {
           </div>
 
           {!adminToken ? (
-            <div className="max-w-md mx-auto p-6 sm:p-8 rounded-2xl bg-[#080F23] border border-slate-800 shadow-2xl space-y-6">
+            <div className="max-w-md mx-auto p-6 sm:p-8 rounded-2xl clay-card bg-[#080F23] border border-slate-800 shadow-2xl space-y-6">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-blue-600/10 border border-blue-500/30 text-sky-400">
+                <div className="clay-card p-3 rounded-xl bg-blue-600/10 border border-blue-500/30 text-sky-400">
                   <KeyRound className="w-6 h-6" />
                 </div>
                 <div>
@@ -1492,19 +1585,33 @@ export default function App() {
                   >
                     Password
                   </label>
-                  <input
-                    id="adminPassword"
-                    type="password"
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder="••••••••••••••••"
-                    className="w-full px-4 py-2.5 rounded-lg bg-[#050A18] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400"
-                  />
+                  <div className="relative">
+                    <input
+                      id="adminPassword"
+                      type={showLoginPassword ? 'text' : 'password'}
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.target.value)}
+                      placeholder="••••••••••••••••"
+                      autoComplete="current-password"
+                      className="w-full pl-4 pr-12 py-2.5 rounded-lg bg-[#050A18] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginPassword((v) => !v)}
+                      aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showLoginPassword}
+                      title={showLoginPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-slate-400 hover:text-sky-300 hover:bg-slate-800/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 transition-colors"
+                    >
+                      {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
                 <button
                   type="submit"
                   disabled={loginLoading}
-                  className="w-full py-3 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 transition-colors"
+                  onMouseMove={handleLiquidGlassMove}
+                  className="liquid-glass w-full py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-500 hover:via-indigo-500 hover:to-violet-500 border border-indigo-400/40 disabled:opacity-50 transition-colors"
                 >
                   {loginLoading ? 'Authenticating with FastAPI...' : 'Sign In to Admin Dashboard'}
                 </button>
@@ -1514,28 +1621,28 @@ export default function App() {
           ) : (
             <div className="space-y-8">
               {adminPortalError && (
-                <div className="p-4 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs font-mono text-rose-200">
+                <div className="clay-card p-4 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs font-mono text-rose-200">
                   {adminPortalError}
                 </div>
               )}
 
               {/* Top Metrics Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800">
+                <div className="p-5 rounded-2xl clay-card bg-[#080F23] border border-slate-800">
                   <div className="text-xs font-mono uppercase text-slate-400">Total Inquiries</div>
                   <div className="text-3xl font-bold text-white font-mono mt-1">
                     {adminOverview?.metrics.total_inquiries ?? 0}
                   </div>
                   <div className="text-xs text-sky-400 mt-1">Persisted in PostgreSQL</div>
                 </div>
-                <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800">
+                <div className="p-5 rounded-2xl clay-card bg-[#080F23] border border-slate-800">
                   <div className="text-xs font-mono uppercase text-slate-400">New Unreviewed</div>
                   <div className="text-3xl font-bold text-amber-400 font-mono mt-1">
                     {adminOverview?.metrics.new_inquiries ?? 0}
                   </div>
                   <div className="text-xs text-slate-400 mt-1">Status: NEW</div>
                 </div>
-                <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800">
+                <div className="p-5 rounded-2xl clay-card bg-[#080F23] border border-slate-800">
                   <div className="text-xs font-mono uppercase text-slate-400">Database Health</div>
                   <div className="text-xl font-bold text-emerald-400 font-mono mt-2">
                     {adminOverview?.system_health.database.status || 'HEALTHY'}
@@ -1544,7 +1651,7 @@ export default function App() {
                     {adminOverview?.system_health.database.engine}
                   </div>
                 </div>
-                <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800">
+                <div className="p-5 rounded-2xl clay-card bg-[#080F23] border border-slate-800">
                   <div className="text-xs font-mono uppercase text-slate-400">Authenticated Admin</div>
                   <div className="text-lg font-bold text-white font-mono mt-2">
                     {adminOverview?.admin.username} ({adminOverview?.admin.role})
@@ -1555,13 +1662,13 @@ export default function App() {
 
               {/* Service Request Breakdown & Security Monitoring Connection Controls */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-5 p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
+                <div className="lg:col-span-5 p-6 rounded-2xl clay-card bg-[#080F23] border border-slate-800 space-y-4">
                   <h2 className="text-base font-bold text-white">Service Request Statistics</h2>
                   <div className="space-y-2.5">
                     {(adminOverview?.metrics.service_breakdown || []).map((item) => (
                       <div
                         key={item.service}
-                        className="p-3 rounded-xl bg-[#050A18] border border-slate-800 flex items-center justify-between text-xs"
+                        className="clay-card p-3 rounded-xl bg-[#050A18] border border-slate-800 flex items-center justify-between text-xs"
                       >
                         <span className="text-slate-200 font-medium">{item.service}</span>
                         <span className="px-2.5 py-0.5 rounded bg-blue-500/10 text-sky-300 border border-blue-500/30 font-mono">
@@ -1572,7 +1679,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-7 p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
+                <div className="lg:col-span-7 p-6 rounded-2xl clay-card bg-[#080F23] border border-slate-800 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="text-base font-bold text-white">
@@ -1586,20 +1693,20 @@ export default function App() {
                       type="button"
                       onClick={handleTriggerWazuhConnectionTest}
                       disabled={wazuhTestLoading}
-                      className="px-3.5 py-2 rounded-lg text-xs font-mono bg-blue-600 hover:bg-blue-500 text-white transition-colors"
+                      className="liquid-glass px-3.5 py-2 rounded-lg text-xs font-mono bg-blue-600 hover:bg-blue-500 text-white transition-colors"
                     >
                       {wazuhTestLoading ? 'Testing Wazuh Manager & Indexer...' : 'Test Wazuh Connection'}
                     </button>
                   </div>
 
                   {wazuhTestMessage && (
-                    <div className="p-3 rounded-xl bg-[#050A18] border border-sky-500/40 text-xs font-mono text-sky-300">
+                    <div className="clay-card p-3 rounded-xl bg-[#050A18] border border-sky-500/40 text-xs font-mono text-sky-300">
                       {wazuhTestMessage}
                     </div>
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1.5">
+                    <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1.5">
                       <div className="font-mono text-slate-400">WAZUH MANAGER &amp; INDEXER</div>
                       <div className="font-mono font-bold text-amber-300">
                         {adminOverview?.monitoring_status.wazuh.status || 'NOT_CONFIGURED'}
@@ -1608,7 +1715,7 @@ export default function App() {
                         {adminOverview?.monitoring_status.wazuh.message}
                       </p>
                     </div>
-                    <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1.5">
+                    <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1.5">
                       <div className="font-mono text-slate-400">TSHARK PASSIVE SENSOR</div>
                       <div className="font-mono font-bold text-amber-300">
                         {adminOverview?.monitoring_status.sensor.status_label ||
@@ -1623,7 +1730,7 @@ export default function App() {
               </div>
 
               {/* Client Inquiries Management Table */}
-              <div className="p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-5">
+              <div className="p-6 rounded-2xl clay-card bg-[#080F23] border border-slate-800 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
                     <h2 className="text-lg font-bold text-white">Client Service Inquiries</h2>
@@ -1637,7 +1744,7 @@ export default function App() {
                         key={st}
                         type="button"
                         onClick={() => setAdminInquiryFilter(st)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
+                        className={`liquid-glass px-3 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
                           adminInquiryFilter === st
                             ? 'bg-blue-600 text-white border-blue-500'
                             : 'bg-[#050A18] text-slate-400 border-slate-800 hover:text-white'
@@ -1706,13 +1813,13 @@ export default function App() {
               </div>
 
               {/* System Audit & Activity Log */}
-              <div className="p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
+              <div className="p-6 rounded-2xl clay-card bg-[#080F23] border border-slate-800 space-y-4">
                 <h2 className="text-base font-bold text-white">Security &amp; Audit Activity Log (PostgreSQL)</h2>
                 <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                   {(adminOverview?.recent_activity || []).map((log) => (
                     <div
                       key={log.id}
-                      className="p-3 rounded-xl bg-[#050A18] border border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono"
+                      className="clay-card p-3 rounded-xl bg-[#050A18] border border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono"
                     >
                       <div className="space-x-2">
                         <span className="text-sky-400">[{log.category}]</span>
@@ -1765,7 +1872,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => scrollToSection('services')}
-                      className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 border border-blue-500 shadow-lg shadow-blue-950/60 transition-all"
+                      className="liquid-glass inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 border border-blue-500 shadow-lg shadow-blue-950/60 transition-all"
                     >
                       <span>Explore Our Services</span>
                       <ArrowRight className="w-4 h-4" />
@@ -1773,14 +1880,14 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => scrollToSection('contact')}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg text-sm font-semibold text-slate-200 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition-all"
+                      className="liquid-glass inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg text-sm font-semibold text-slate-200 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition-all"
                     >
                       <span>Contact Our Team</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setActivePortalView('soc')}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-lg text-xs font-mono uppercase tracking-wider text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 transition-all"
+                      className="liquid-glass inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-lg text-xs font-mono uppercase tracking-wider text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 transition-all"
                     >
                       <Activity className="w-4 h-4" />
                       <span>Open Live SOC Monitor</span>
@@ -1818,7 +1925,7 @@ export default function App() {
 
                 {/* Right Column: Interactive SOC & Telemetry Architecture Visual */}
                 <div className="lg:col-span-6">
-                  <div className="relative rounded-2xl bg-[#080F23] border border-slate-800 shadow-2xl shadow-black/80 overflow-hidden">
+                  <div className="relative rounded-2xl clay-card bg-[#080F23] border border-slate-800 shadow-2xl shadow-black/80 overflow-hidden">
                     <div className="px-4 py-3 bg-[#0B142E] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full bg-slate-600" />
@@ -1831,7 +1938,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setActivePortalView('soc')}
-                        className="px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 rounded transition-colors"
+                        className="liquid-glass px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 rounded transition-colors"
                       >
                         Launch Full SOC Dashboard →
                       </button>
@@ -1841,7 +1948,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setActiveConsoleTab('telemetry')}
-                        className={`px-3 py-2 text-xs font-mono rounded-t-lg border-b-2 transition-colors whitespace-nowrap ${
+                        className={`liquid-glass px-3 py-2 text-xs font-mono rounded-t-lg border-b-2 transition-colors whitespace-nowrap ${
                           activeConsoleTab === 'telemetry'
                             ? 'border-sky-400 text-sky-300 bg-slate-900/90'
                             : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -1852,7 +1959,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setActiveConsoleTab('posture')}
-                        className={`px-3 py-2 text-xs font-mono rounded-t-lg border-b-2 transition-colors whitespace-nowrap ${
+                        className={`liquid-glass px-3 py-2 text-xs font-mono rounded-t-lg border-b-2 transition-colors whitespace-nowrap ${
                           activeConsoleTab === 'posture'
                             ? 'border-sky-400 text-sky-300 bg-slate-900/90'
                             : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -1863,7 +1970,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setActiveConsoleTab('mitre')}
-                        className={`px-3 py-2 text-xs font-mono rounded-t-lg border-b-2 transition-colors whitespace-nowrap ${
+                        className={`liquid-glass px-3 py-2 text-xs font-mono rounded-t-lg border-b-2 transition-colors whitespace-nowrap ${
                           activeConsoleTab === 'mitre'
                             ? 'border-sky-400 text-sky-300 bg-slate-900/90'
                             : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -1947,7 +2054,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => setActivePortalView('soc')}
-                              className="text-sky-400 hover:text-sky-300 font-medium inline-flex items-center gap-1"
+                              className="liquid-glass text-sky-400 hover:text-sky-300 font-medium inline-flex items-center gap-1"
                             >
                               <span>Open SOC Dashboard</span>
                               <ArrowRight className="w-3.5 h-3.5" />
@@ -2104,11 +2211,11 @@ export default function App() {
                   return (
                     <div
                       key={principle.title}
-                      className="p-6 sm:p-7 rounded-2xl bg-[#080F23] border border-slate-800/90 hover:border-sky-500/40 transition-all flex flex-col justify-between"
+                      className="p-6 sm:p-7 rounded-2xl clay-card bg-[#080F23] border border-slate-800/90 hover:border-sky-500/40 transition-all flex flex-col justify-between"
                     >
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                          <div className="w-11 h-11 rounded-xl bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-sky-400">
+                          <div className="clay-icon w-11 h-11 rounded-xl bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-sky-400">
                             <IconComponent className="w-5 h-5" />
                           </div>
                           <span className="text-xs font-mono text-slate-500">PRINCIPLE // {principle.number}</span>
@@ -2121,7 +2228,7 @@ export default function App() {
                 })}
               </div>
 
-              <div className="p-6 sm:p-8 rounded-2xl bg-[#070D1E] border border-slate-800/90 space-y-6">
+              <div className="p-6 sm:p-8 rounded-2xl clay-card bg-[#070D1E] border border-slate-800/90 space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4">
                   <div>
                     <h3 className="text-lg font-bold text-white">Organizations We Support</h3>
@@ -2138,7 +2245,7 @@ export default function App() {
                     return (
                       <div
                         key={sector.title}
-                        className="p-4 rounded-xl bg-[#0A1329] border border-slate-800/80 space-y-2.5"
+                        className="p-4 rounded-xl clay-card bg-[#0A1329] border border-slate-800/80 space-y-2.5"
                       >
                         <IconComp className="w-5 h-5 text-sky-400" />
                         <h4 className="text-sm font-semibold text-white leading-snug">{sector.title}</h4>
@@ -2180,7 +2287,7 @@ export default function App() {
                   return (
                     <div
                       key={service.id}
-                      className={`rounded-2xl bg-[#080F23] border transition-all duration-200 flex flex-col justify-between p-6 sm:p-7 ${
+                      className={`rounded-2xl clay-card bg-[#080F23] border transition-all duration-200 flex flex-col justify-between p-6 sm:p-7 ${
                         isResourceDependent
                           ? 'border-amber-500/30 hover:border-amber-400/60 md:col-span-2 lg:col-span-1'
                           : 'border-slate-800/90 hover:border-sky-500/50'
@@ -2188,7 +2295,7 @@ export default function App() {
                     >
                       <div className="space-y-5">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="w-11 h-11 rounded-xl bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-sky-400">
+                          <div className="clay-icon w-11 h-11 rounded-xl bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-sky-400">
                             <IconComponent className="w-5 h-5" />
                           </div>
                           <span
@@ -2224,7 +2331,7 @@ export default function App() {
 
                         {service.availabilityNote && (
                           <div
-                            className={`p-3 rounded-xl border text-xs leading-relaxed ${
+                            className={`clay-card p-3 rounded-xl border text-xs leading-relaxed ${
                               isResourceDependent
                                 ? 'bg-amber-950/30 border-amber-500/30 text-amber-200'
                                 : 'bg-slate-900/90 border-slate-800 text-slate-400'
@@ -2242,7 +2349,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => setSelectedService(service)}
-                          className="text-xs font-semibold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1.5"
+                          className="liquid-glass text-xs font-semibold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1.5"
                         >
                           <span>View Scope &amp; Deliverables</span>
                           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -2250,7 +2357,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => handleSelectServiceForInquiry(service.title)}
-                          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors"
+                          className="liquid-glass px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors"
                         >
                           Inquire
                         </button>
@@ -2259,10 +2366,10 @@ export default function App() {
                   );
                 })}
 
-                <div className="rounded-2xl bg-gradient-to-b from-[#0B1530] to-[#080F23] border border-slate-800 p-6 sm:p-7 flex flex-col justify-between">
+                <div className="rounded-2xl clay-card bg-gradient-to-b from-[#0B1530] to-[#080F23] border border-slate-800 p-6 sm:p-7 flex flex-col justify-between">
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <div className="w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
+                      <div className="clay-icon w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400">
                         <Layers className="w-5 h-5" />
                       </div>
                       <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-900 text-slate-300 border border-slate-700">
@@ -2286,7 +2393,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setActivePortalView('soc')}
-                      className="w-full py-2.5 px-4 rounded-lg text-xs font-mono uppercase text-sky-300 bg-slate-900 hover:bg-slate-800 border border-sky-500/30 transition-colors flex items-center justify-center gap-2"
+                      className="liquid-glass w-full py-2.5 px-4 rounded-lg text-xs font-mono uppercase text-sky-300 bg-slate-900 hover:bg-slate-800 border border-sky-500/30 transition-colors flex items-center justify-center gap-2"
                     >
                       <Activity className="w-3.5 h-3.5" />
                       <span>Inspect SOC Monitoring Dashboard</span>
@@ -2294,7 +2401,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => scrollToSection('contact')}
-                      className="w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-colors flex items-center justify-center gap-2"
+                      className="liquid-glass w-full py-2.5 px-4 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-colors flex items-center justify-center gap-2"
                     >
                       <span>Discuss Your Security Requirements</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -2330,7 +2437,7 @@ export default function App() {
                       key={step.number}
                       type="button"
                       onClick={() => setActiveApproachIdx(index)}
-                      className={`text-left p-6 rounded-2xl border transition-all flex flex-col justify-between ${
+                      className={`text-left p-6 rounded-2xl clay-card border transition-all flex flex-col justify-between ${
                         isActive
                           ? 'bg-[#0C1736] border-sky-400/70 shadow-lg shadow-blue-950/40'
                           : 'bg-[#080F23] border-slate-800/90 hover:border-slate-700'
@@ -2372,7 +2479,7 @@ export default function App() {
                 })}
               </div>
 
-              <div className="p-6 sm:p-8 rounded-2xl bg-[#080F23] border border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="p-6 sm:p-8 rounded-2xl clay-card bg-[#080F23] border border-slate-800 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 space-y-3">
                   <div className="text-xs font-mono text-sky-400 uppercase tracking-wider">
                     PHASE {APPROACH_STEPS[activeApproachIdx].number} // {APPROACH_STEPS[activeApproachIdx].subtitle}
@@ -2445,7 +2552,7 @@ export default function App() {
                       key={cat}
                       type="button"
                       onClick={() => setTechCategory(cat)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                      className={`liquid-glass px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                         techCategory === cat
                           ? 'bg-blue-600 text-white border-blue-500'
                           : 'bg-[#080F23] text-slate-300 border-slate-800 hover:border-slate-700'
@@ -2461,7 +2568,7 @@ export default function App() {
                   analysts, exactly which engines the running platform actively
                   executes and ingests live data from, as distinct from the
                   broader technology/framework expertise badges below. */}
-              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6 sm:p-8 space-y-5">
+              <div className="rounded-2xl clay-card border border-emerald-500/30 bg-emerald-500/5 p-6 sm:p-8 space-y-5">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-mono uppercase tracking-wider text-emerald-400">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -2503,7 +2610,7 @@ export default function App() {
                   ].map((engine) => (
                     <div
                       key={engine.name}
-                      className="p-4 rounded-xl bg-[#080F23] border border-emerald-500/20 space-y-1.5"
+                      className="p-4 rounded-xl clay-card bg-[#080F23] border border-emerald-500/20 space-y-1.5"
                     >
                       <div className="text-sm font-bold text-white">{engine.name}</div>
                       <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-400">
@@ -2519,7 +2626,7 @@ export default function App() {
                 {filteredTech.map((tech) => (
                   <div
                     key={tech.name}
-                    className="p-5 rounded-2xl bg-[#080F23] border border-slate-800/90 hover:border-sky-500/40 transition-all flex flex-col justify-between space-y-4"
+                    className="p-5 rounded-2xl clay-card bg-[#080F23] border border-slate-800/90 hover:border-sky-500/40 transition-all flex flex-col justify-between space-y-4"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
@@ -2542,7 +2649,7 @@ export default function App() {
                 ))}
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center gap-3 text-xs text-slate-400">
+              <div className="p-4 rounded-xl clay-card bg-slate-900/70 border border-slate-800 flex items-center gap-3 text-xs text-slate-400">
                 <Info className="w-4 h-4 text-sky-400 shrink-0" />
                 <span>
                   Note: The technologies and frameworks listed above represent technical focus areas our team works
@@ -2571,7 +2678,7 @@ export default function App() {
                     business value.
                   </p>
 
-                  <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800 space-y-3">
+                  <div className="p-5 rounded-2xl clay-card bg-[#080F23] border border-slate-800 space-y-3">
                     <div className="text-xs font-mono uppercase tracking-wider text-sky-400">
                       Our Commitment to Honesty
                     </div>
@@ -2596,7 +2703,7 @@ export default function App() {
                   {WHY_CYVANTA_ITEMS.map((item, idx) => (
                     <div
                       key={item.title}
-                      className={`p-6 rounded-2xl bg-[#080F23] border border-slate-800/90 space-y-3 ${
+                      className={`p-6 rounded-2xl clay-card bg-[#080F23] border border-slate-800/90 space-y-3 ${
                         idx === WHY_CYVANTA_ITEMS.length - 1 ? 'sm:col-span-2' : ''
                       }`}
                     >
@@ -2636,7 +2743,7 @@ export default function App() {
                       Contact Information (Editable Placeholders)
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#080F23] border border-slate-800 flex items-start gap-3.5">
+                    <div className="p-4 rounded-xl clay-card bg-[#080F23] border border-slate-800 flex items-start gap-3.5">
                       <Mail className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
                       <div>
                         <div className="text-xs font-mono text-slate-400">BUSINESS INQUIRIES EMAIL</div>
@@ -2649,7 +2756,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#080F23] border border-slate-800 flex items-start gap-3.5">
+                    <div className="p-4 rounded-xl clay-card bg-[#080F23] border border-slate-800 flex items-start gap-3.5">
                       <MapPin className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
                       <div>
                         <div className="text-xs font-mono text-slate-400">REGIONAL OPERATIONS</div>
@@ -2662,7 +2769,7 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#080F23] border border-slate-800 flex items-start gap-3.5">
+                    <div className="p-4 rounded-xl clay-card bg-[#080F23] border border-slate-800 flex items-start gap-3.5">
                       <Clock className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
                       <div>
                         <div className="text-xs font-mono text-slate-400">CONSULTATION HOURS</div>
@@ -2676,7 +2783,7 @@ export default function App() {
 
                 {/* Right Column: Functional Database-Backed Contact Form */}
                 <div className="lg:col-span-7">
-                  <div className="p-6 sm:p-8 rounded-2xl bg-[#080F23] border border-slate-800 shadow-xl">
+                  <div className="p-6 sm:p-8 rounded-2xl clay-card bg-[#080F23] border border-slate-800 shadow-xl">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-5 mb-6 border-b border-slate-800">
                       <div>
                         <h3 className="text-xl font-bold text-white">Service Inquiry Submission</h3>
@@ -2691,9 +2798,9 @@ export default function App() {
                     </div>
 
                     {formStatus === 'confirmed' && confirmedInquiry ? (
-                      <div className="p-6 rounded-xl bg-[#0B1631] border border-emerald-500/40 space-y-5">
+                      <div className="p-6 rounded-xl clay-card bg-[#0B1631] border border-emerald-500/40 space-y-5">
                         <div className="flex items-start gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                          <div className="clay-icon w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
                             <CheckCircle2 className="w-5 h-5" />
                           </div>
                           <div>
@@ -2740,7 +2847,7 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="p-4 rounded-xl bg-[#060B19] border border-slate-800 space-y-2 text-xs font-mono">
+                        <div className="p-4 rounded-xl clay-card bg-[#060B19] border border-slate-800 space-y-2 text-xs font-mono">
                           <div className="text-emerald-400 uppercase">PostgreSQL Inquiry Record Details:</div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-300 pt-1">
                             <div>
@@ -2772,14 +2879,14 @@ export default function App() {
                           <button
                             type="button"
                             onClick={handleResetForm}
-                            className="px-5 py-2.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors"
+                            className="liquid-glass px-5 py-2.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors"
                           >
                             Submit Another Inquiry
                           </button>
                           <button
                             type="button"
                             onClick={() => setActivePortalView('admin')}
-                            className="px-4 py-2.5 rounded-lg text-xs font-mono bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 transition-colors"
+                            className="liquid-glass px-4 py-2.5 rounded-lg text-xs font-mono bg-slate-900 hover:bg-slate-800 text-sky-300 border border-slate-700 transition-colors"
                           >
                             View in Protected Admin Portal →
                           </button>
@@ -2930,7 +3037,7 @@ export default function App() {
                           <button
                             type="submit"
                             disabled={formStatus === 'submitting'}
-                            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-60 border border-blue-500 shadow-lg shadow-blue-950/60 transition-all shrink-0"
+                            className="liquid-glass inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-60 border border-blue-500 shadow-lg shadow-blue-950/60 transition-all shrink-0"
                           >
                             <span>
                               {formStatus === 'submitting'
@@ -2995,7 +3102,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => scrollToSection(link.id)}
-                      className="hover:text-sky-400 transition-colors"
+                      className="liquid-glass hover:text-sky-400 transition-colors"
                     >
                       {link.label}
                     </button>
@@ -3014,7 +3121,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setSelectedService(service)}
-                      className="hover:text-sky-400 transition-colors text-left"
+                      className="liquid-glass hover:text-sky-400 transition-colors text-left"
                     >
                       {service.title}
                     </button>
@@ -3024,7 +3131,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setActivePortalView('soc')}
-                    className="text-sky-400 hover:text-sky-300 font-mono text-xs"
+                    className="liquid-glass text-sky-400 hover:text-sky-300 font-mono text-xs"
                   >
                     → Live SOC Monitor Dashboard
                   </button>
@@ -3033,7 +3140,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setActivePortalView('admin')}
-                    className="text-slate-300 hover:text-white font-mono text-xs"
+                    className="liquid-glass text-slate-300 hover:text-white font-mono text-xs"
                   >
                     → Protected Admin Portal
                   </button>
@@ -3059,7 +3166,7 @@ export default function App() {
                       key={platform}
                       type="button"
                       onClick={() => scrollToSection('contact')}
-                      className="px-3 py-1.5 rounded-lg text-xs font-mono bg-[#080F23] hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors"
+                      className="liquid-glass px-3 py-1.5 rounded-lg text-xs font-mono bg-[#080F23] hover:bg-slate-800 text-slate-300 border border-slate-800 transition-colors"
                       title={`Placeholder for ${platform} profile link`}
                     >
                       {platform} [Placeholder]
@@ -3092,7 +3199,7 @@ export default function App() {
           aria-modal="true"
           aria-labelledby="modal-service-title"
         >
-          <div className="relative w-full max-w-2xl rounded-2xl bg-[#080F23] border border-slate-700 shadow-2xl p-6 sm:p-8 space-y-6 my-8">
+          <div className="clay-card relative w-full max-w-2xl rounded-2xl bg-[#080F23] border border-slate-700 shadow-2xl p-6 sm:p-8 space-y-6 my-8">
             <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
               <div>
                 <div className="text-xs font-mono text-sky-400">{selectedService.code} // SERVICE SPECIFICATION</div>
@@ -3104,7 +3211,7 @@ export default function App() {
                 type="button"
                 onClick={() => setSelectedService(null)}
                 aria-label="Close modal"
-                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                className="liquid-glass p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3119,7 +3226,7 @@ export default function App() {
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2.5">
+              <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2.5">
                 <div className="text-xs font-mono uppercase text-sky-400">Included Capabilities</div>
                 <ul className="space-y-1.5 text-xs text-slate-200">
                   {selectedService.capabilities.map((cap) => (
@@ -3131,7 +3238,7 @@ export default function App() {
                 </ul>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2.5">
+              <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2.5">
                 <div className="text-xs font-mono uppercase text-sky-400">Typical Deliverables</div>
                 <ul className="space-y-1.5 text-xs text-slate-200">
                   {selectedService.deliverables.map((del) => (
@@ -3144,7 +3251,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2">
+            <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2">
               <div className="text-xs font-mono uppercase text-slate-400">Ideal For</div>
               <ul className="space-y-1 text-xs text-slate-300">
                 {selectedService.idealFor.map((item) => (
@@ -3157,14 +3264,14 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setSelectedService(null)}
-                className="px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-700"
+                className="liquid-glass px-4 py-2.5 rounded-lg text-xs font-semibold text-slate-300 bg-slate-900 hover:bg-slate-800 border border-slate-700"
               >
                 Close
               </button>
               <button
                 type="button"
                 onClick={() => handleSelectServiceForInquiry(selectedService.title)}
-                className="px-5 py-2.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500"
+                className="liquid-glass px-5 py-2.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500"
               >
                 Request {selectedService.title} Consultation
               </button>

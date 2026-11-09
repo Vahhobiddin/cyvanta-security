@@ -26,3 +26,167 @@ html {
     transition: none;
   }
 }
+
+/* Liquid-glass hover effect (iOS/macOS-style) for interactive nav items and
+   buttons: a frosted blur + a soft blue/purple highlight that follows the
+   cursor, driven by --mx/--my custom properties set on mousemove in JS. */
+.liquid-glass {
+  overflow: hidden;
+  isolation: isolate;
+  transition: backdrop-filter 0.4s ease, background-color 0.4s ease,
+    border-color 0.4s ease, box-shadow 0.4s ease, transform 0.25s ease;
+}
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    120px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(56, 189, 248, 0.38),
+    rgba(139, 92, 246, 0.24) 45%,
+    transparent 72%
+  );
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.liquid-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 45%);
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.liquid-glass:hover,
+.liquid-glass:focus-visible {
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+  border-color: rgba(129, 140, 248, 0.5);
+  box-shadow: 0 10px 30px -12px rgba(56, 189, 248, 0.4),
+    0 0 0 1px rgba(139, 92, 246, 0.2) inset;
+  transform: translateY(-1px);
+}
+.liquid-glass:hover::before,
+.liquid-glass:hover::after,
+.liquid-glass:focus-visible::before,
+.liquid-glass:focus-visible::after {
+  opacity: 1;
+}
+/* Pseudo-element layers need a positioned host, but never override buttons
+   that are deliberately absolute/fixed/sticky (e.g. the password eye toggle). */
+.liquid-glass:not(.absolute):not(.fixed):not(.sticky) {
+  position: relative;
+}
+@media (hover: none) {
+  .liquid-glass::before,
+  .liquid-glass::after {
+    display: none;
+  }
+}
+
+/* Claymorphism cards: large soft radius, a puffy outer shadow, an inner
+   top-left highlight and an inner bottom-right shade, tinted blue/violet to
+   match the backdrop. Declared after the Tailwind utilities so it wins over
+   their border-radius / box-shadow / transition at equal specificity. */
+.clay-card {
+  border-radius: 1.6rem;
+  background-image: linear-gradient(
+    150deg,
+    rgba(148, 163, 255, 0.08) 0%,
+    rgba(148, 163, 255, 0.02) 38%,
+    rgba(2, 6, 23, 0) 62%,
+    rgba(2, 6, 23, 0.35) 100%
+  );
+  box-shadow:
+    18px 22px 44px -18px rgba(0, 0, 0, 0.78),
+    -10px -12px 30px -20px rgba(99, 102, 241, 0.5),
+    inset 3px 4px 8px rgba(186, 200, 255, 0.09),
+    inset -6px -9px 16px rgba(1, 4, 15, 0.55);
+  transition:
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.6s ease,
+    border-color 0.4s ease,
+    opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rounded-xl.clay-card {
+  border-radius: 1.15rem;
+}
+
+/* Entrance: each card rises, un-blurs and scales up on its own. */
+.clay-card.card-enter:not(.is-in) {
+  opacity: 0;
+  transform: translateY(46px) scale(0.94);
+  filter: blur(10px);
+}
+.clay-card.is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Hover "squish-lift" only on leaf cards, not on cards that contain cards. */
+.clay-card:not(:has(.clay-card)):hover {
+  transform: translateY(-6px) scale(1.012);
+  box-shadow:
+    24px 30px 54px -20px rgba(0, 0, 0, 0.82),
+    -12px -14px 36px -18px rgba(139, 92, 246, 0.6),
+    0 0 0 1px rgba(129, 140, 248, 0.2),
+    inset 3px 4px 8px rgba(186, 200, 255, 0.11),
+    inset -6px -9px 16px rgba(1, 4, 15, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clay-card,
+  .clay-card.card-enter:not(.is-in) {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}
+
+/* Clay icon tiles: small puffy squares behind section / card icons. */
+.clay-icon {
+  border-radius: 0.95rem;
+  background-image: linear-gradient(145deg, rgba(165, 180, 252, 0.16), rgba(99, 102, 241, 0.04) 55%, rgba(2, 6, 23, 0.3));
+  box-shadow:
+    6px 8px 16px -6px rgba(0, 0, 0, 0.7),
+    -4px -5px 12px -8px rgba(129, 140, 248, 0.55),
+    inset 2px 2px 4px rgba(224, 231, 255, 0.16),
+    inset -3px -4px 7px rgba(1, 4, 15, 0.55);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease;
+}
+.clay-card:hover .clay-icon,
+.clay-icon:hover {
+  transform: translateY(-2px) scale(1.06) rotate(-3deg);
+  box-shadow:
+    8px 10px 20px -6px rgba(0, 0, 0, 0.75),
+    -5px -6px 16px -8px rgba(167, 139, 250, 0.7),
+    inset 2px 2px 4px rgba(224, 231, 255, 0.2),
+    inset -3px -4px 7px rgba(1, 4, 15, 0.55);
+}
+
+/* Bare icons inside clay cards get a soft blue/violet glow. */
+.clay-card svg.lucide {
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.35)) drop-shadow(0 0 12px rgba(139, 92, 246, 0.18));
+  transition: filter 0.4s ease;
+}
+.clay-card:hover svg.lucide {
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55)) drop-shadow(0 0 16px rgba(139, 92, 246, 0.3));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clay-icon,
+  .clay-card:hover .clay-icon,
+  .clay-icon:hover {
+    transform: none;
+    transition: none;
+  }
+}

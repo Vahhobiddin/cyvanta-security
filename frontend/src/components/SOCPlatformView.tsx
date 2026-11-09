@@ -616,7 +616,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
           <button
             type="button"
             onClick={() => setAutoRefreshEnabled(!autoRefreshEnabled)}
-            className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono border transition-colors ${
+            className={`liquid-glass inline-flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono border transition-colors ${
               autoRefreshEnabled
                 ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/40'
                 : 'bg-slate-900 text-slate-400 border-slate-700'
@@ -633,7 +633,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
           <button
             type="button"
             onClick={refreshActiveTab}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-mono bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700"
+            className="liquid-glass inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-mono bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700"
           >
             <RefreshCw className="w-3.5 h-3.5 text-sky-400" />
             <span>Sync</span>
@@ -642,7 +642,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
           <button
             type="button"
             onClick={onLogout}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-mono bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-500/40"
+            className="liquid-glass inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-mono bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-500/40"
           >
             <span>Sign Out</span>
           </button>
@@ -650,7 +650,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
           <button
             type="button"
             onClick={onBackToWebsite}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white"
+            className="liquid-glass inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white"
           >
             <span>Main Website</span>
           </button>
@@ -674,7 +674,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-mono transition-all ${
+              className={`liquid-glass inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-mono transition-all ${
                 active
                   ? 'bg-blue-600 text-white font-semibold shadow-md shadow-blue-950/60'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
@@ -709,12 +709,12 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
       </div>
 
       {globalError && (
-        <div className="p-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs font-mono text-rose-200 flex items-center justify-between">
+        <div className="clay-card p-4 rounded-xl bg-rose-950/60 border border-rose-500/40 text-xs font-mono text-rose-200 flex items-center justify-between">
           <span>{globalError}</span>
           <button
             type="button"
             onClick={() => setGlobalError('')}
-            className="text-rose-300 underline ml-4"
+            className="liquid-glass text-rose-300 underline ml-4"
           >
             Dismiss
           </button>
@@ -722,12 +722,12 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
       )}
 
       {globalSuccess && (
-        <div className="p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs font-mono text-emerald-200 flex items-center justify-between">
+        <div className="clay-card p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-xs font-mono text-emerald-200 flex items-center justify-between">
           <span>{globalSuccess}</span>
           <button
             type="button"
             onClick={() => setGlobalSuccess('')}
-            className="text-emerald-300 underline ml-4"
+            className="liquid-glass text-emerald-300 underline ml-4"
           >
             Dismiss
           </button>
@@ -741,7 +741,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
         <div className="space-y-6">
           {/* TopKPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800">
+            <div className="clay-card p-5 rounded-2xl bg-[#080F23] border border-slate-800">
               <div className="text-[11px] font-mono uppercase text-slate-400">Overall Posture</div>
               <div className="text-2xl font-bold font-mono text-sky-400 mt-1">
                 {overviewData?.overall_security_posture?.risk_level || 'LOW'} RISK
@@ -751,7 +751,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800">
+            <div className="clay-card p-5 rounded-2xl bg-[#080F23] border border-slate-800">
               <div className="text-[11px] font-mono uppercase text-slate-400">Active Assets</div>
               <div className="text-2xl font-bold font-mono text-white mt-1">
                 {overviewData?.active_assets_count ?? 0}
@@ -759,7 +759,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               <div className="text-xs font-mono text-sky-400 mt-1">Authorized Inventory</div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800">
+            <div className="clay-card p-5 rounded-2xl bg-[#080F23] border border-slate-800">
               <div className="text-[11px] font-mono uppercase text-slate-400">Recent Assessments</div>
               <div className="text-2xl font-bold font-mono text-white mt-1">
                 {overviewData?.recent_assessments_count ?? 0}
@@ -767,7 +767,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               <div className="text-xs font-mono text-slate-400 mt-1">Nmap Scan Jobs</div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-rose-950/20 border border-rose-500/40">
+            <div className="clay-card p-5 rounded-2xl bg-rose-950/20 border border-rose-500/40">
               <div className="text-[11px] font-mono uppercase text-rose-300">Critical Findings</div>
               <div className="text-2xl font-bold font-mono text-rose-400 mt-1">
                 {overviewData?.overall_security_posture?.critical_findings ?? 0}
@@ -775,7 +775,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               <div className="text-xs font-mono text-rose-300/80 mt-1">Immediate Action</div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-amber-950/20 border border-amber-500/40">
+            <div className="clay-card p-5 rounded-2xl bg-amber-950/20 border border-amber-500/40">
               <div className="text-[11px] font-mono uppercase text-amber-300">High-Risk Findings</div>
               <div className="text-2xl font-bold font-mono text-amber-400 mt-1">
                 {overviewData?.overall_security_posture?.high_risk_findings ?? 0}
@@ -786,7 +786,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
 
           {/* 4 Modular Tool Integration Status Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800 space-y-2">
+            <div className="clay-card p-5 rounded-2xl bg-[#080F23] border border-slate-800 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono uppercase text-sky-400">1. Nmap Scanner</span>
                 <Server className="w-4 h-4 text-sky-400" />
@@ -800,7 +800,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800 space-y-2">
+            <div className="clay-card p-5 rounded-2xl bg-[#080F23] border border-slate-800 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono uppercase text-sky-400">2. TShark Sensor</span>
                 <Terminal className="w-4 h-4 text-sky-400" />
@@ -814,7 +814,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800 space-y-2">
+            <div className="clay-card p-5 rounded-2xl bg-[#080F23] border border-slate-800 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono uppercase text-sky-400">3. Wazuh SIEM/XDR</span>
                 <ShieldAlert className="w-4 h-4 text-amber-400" />
@@ -832,7 +832,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080F23] border border-slate-800 space-y-2">
+            <div className="clay-card p-5 rounded-2xl bg-[#080F23] border border-slate-800 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono uppercase text-sky-400">4. Google Gemini AI</span>
                 <Sparkles className="w-4 h-4 text-sky-400" />
@@ -849,13 +849,13 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
 
           {/* Active Assets & Recent Assessments Tables */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
+            <div className="clay-card p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-white">Authorized Active Assets</h2>
                 <button
                   type="button"
                   onClick={() => setActiveTab('network-assessment')}
-                  className="text-xs font-mono text-sky-400 hover:text-sky-300"
+                  className="liquid-glass text-xs font-mono text-sky-400 hover:text-sky-300"
                 >
                   Open Network Assessment →
                 </button>
@@ -906,13 +906,13 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
+            <div className="clay-card p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-white">Recent Security Assessments</h2>
                 <button
                   type="button"
                   onClick={() => setActiveTab('ai-analyst')}
-                  className="text-xs font-mono text-sky-400 hover:text-sky-300"
+                  className="liquid-glass text-xs font-mono text-sky-400 hover:text-sky-300"
                 >
                   Open AI Security Analyst →
                 </button>
@@ -968,7 +968,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Create Authorized Scan Form */}
-            <div className="lg:col-span-5 p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
+            <div className="clay-card lg:col-span-5 p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-lg font-bold text-white">Create Authorized Nmap Scan</h2>
@@ -1053,7 +1053,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                   />
                 </div>
 
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#050A18] border border-slate-800 cursor-pointer">
+                <label className="clay-card flex items-start gap-2.5 p-3 rounded-xl bg-[#050A18] border border-slate-800 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={scanUseDemoXml}
@@ -1067,7 +1067,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                   </span>
                 </label>
 
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-blue-950/20 border border-blue-500/40 cursor-pointer">
+                <label className="clay-card flex items-start gap-2.5 p-3 rounded-xl bg-blue-950/20 border border-blue-500/40 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={scanOwnershipConfirmed}
@@ -1084,7 +1084,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                 <button
                   type="submit"
                   disabled={scanSubmitting}
-                  className="w-full py-3 rounded-xl font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="liquid-glass w-full py-3 rounded-xl font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <Play className="w-4 h-4" />
                   <span>
@@ -1095,7 +1095,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
             </div>
 
             {/* Scan Progress & Results Viewer */}
-            <div className="lg:col-span-7 p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-5">
+            <div className="clay-card lg:col-span-7 p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-lg font-bold text-white">
@@ -1125,7 +1125,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               {selectedScan ? (
                 <div className="space-y-4">
                   {/* Progress Bar */}
-                  <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2">
+                  <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2">
                     <div className="flex items-center justify-between text-xs font-mono">
                       <span className="text-sky-400 font-bold">
                         {selectedScan.scan_id} // {selectedScan.profile}{' '}
@@ -1151,7 +1151,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                     {(selectedScan.results || []).map((host: any) => (
                       <div
                         key={host.result_id}
-                        className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-3"
+                        className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-3"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
@@ -1219,7 +1219,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
       {/* ================================================================= */}
       {activeTab === 'network-monitoring' && (
         <div className="space-y-6">
-          <div className="p-6 rounded-2xl bg-[#080F23] border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+          <div className="clay-card p-6 rounded-2xl bg-[#080F23] border border-slate-800 flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="text-xs font-mono uppercase text-sky-400">
                 LOCAL TSHARK PASSIVE SENSOR ARCHITECTURE
@@ -1236,7 +1236,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               <button
                 type="button"
                 onClick={handleSeedDemoTelemetry}
-                className="px-4 py-2 rounded-xl text-xs font-mono bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40"
+                className="liquid-glass px-4 py-2 rounded-xl text-xs font-mono bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40"
               >
                 Load Labeled Demo Telemetry
               </button>
@@ -1248,7 +1248,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
             {(telemetryData?.protocol_stats || []).map((st: any) => (
               <div
                 key={st.protocol}
-                className="p-4 rounded-xl bg-[#080F23] border border-slate-800 font-mono"
+                className="clay-card p-4 rounded-xl bg-[#080F23] border border-slate-800 font-mono"
               >
                 <div className="text-xs text-sky-400">{st.protocol}</div>
                 <div className="text-xl font-bold text-white mt-1">
@@ -1262,7 +1262,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
           </div>
 
           {/* Flow Metadata Table */}
-          <div className="p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
+          <div className="clay-card p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
             <h3 className="text-base font-bold text-white">
               Recent Sanitized Traffic Metadata &amp; DNS Observations
             </h3>
@@ -1328,7 +1328,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
       {activeTab === 'endpoint-security' && (
         <div className="space-y-6">
           {/* Wazuh Status Banner */}
-          <div className="p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
+          <div className="clay-card p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <div className="text-xs font-mono uppercase text-sky-400">
@@ -1348,14 +1348,14 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                   type="button"
                   onClick={handleTestWazuhConnection}
                   disabled={wazuhTesting}
-                  className="px-4 py-2 rounded-xl text-xs font-mono bg-blue-600 hover:bg-blue-500 text-white"
+                  className="liquid-glass px-4 py-2 rounded-xl text-xs font-mono bg-blue-600 hover:bg-blue-500 text-white"
                 >
                   {wazuhTesting ? 'Testing Wazuh...' : 'Test Wazuh Connection'}
                 </button>
                 <button
                   type="button"
                   onClick={handleSeedDemoWazuh}
-                  className="px-4 py-2 rounded-xl text-xs font-mono bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40"
+                  className="liquid-glass px-4 py-2 rounded-xl text-xs font-mono bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40"
                 >
                   Load Labeled Demo Alerts
                 </button>
@@ -1363,7 +1363,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
-              <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1">
+              <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1">
                 <div className="text-slate-400">WAZUH MANAGER API (Agent Inventory &amp; Status)</div>
                 <div className="text-white font-bold">
                   Status: {wazuhPageData?.wazuh?.manager?.status || 'NOT_CONFIGURED'}
@@ -1373,7 +1373,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                   {wazuhPageData?.wazuh?.manager?.agent_summary?.total ?? 0}
                 </div>
               </div>
-              <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1">
+              <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1">
                 <div className="text-slate-400">WAZUH INDEXER API (wazuh-alerts*/_search)</div>
                 <div className="text-white font-bold">
                   Status: {wazuhPageData?.wazuh?.indexer?.status || 'NOT_CONFIGURED'}
@@ -1386,7 +1386,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
           </div>
 
           {/* Alerts Table */}
-          <div className="p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
+          <div className="clay-card p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <h3 className="text-base font-bold text-white">Endpoint Security Alerts</h3>
               <div className="flex flex-wrap items-center gap-2">
@@ -1402,7 +1402,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                     key={sev}
                     type="button"
                     onClick={() => setWazuhSeverityFilter(sev)}
-                    className={`px-2.5 py-1 rounded text-xs font-mono border ${
+                    className={`liquid-glass px-2.5 py-1 rounded text-xs font-mono border ${
                       wazuhSeverityFilter === sev
                         ? 'bg-blue-600 text-white border-blue-500'
                         : 'bg-[#050A18] text-slate-400 border-slate-800'
@@ -1478,7 +1478,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left Column: Prepare & Approve Data for AI Analysis */}
-            <div className="lg:col-span-5 p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-5">
+            <div className="clay-card lg:col-span-5 p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-5">
               <div>
                 <div className="text-xs font-mono uppercase text-sky-400">
                   GOOGLE GEMINI AI SECURITY ANALYST
@@ -1553,7 +1553,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                 <button
                   type="submit"
                   disabled={aiLoading}
-                  className="w-full py-2.5 rounded-xl font-semibold text-sky-200 bg-slate-900 hover:bg-slate-800 border border-sky-500/40"
+                  className="liquid-glass w-full py-2.5 rounded-xl font-semibold text-sky-200 bg-slate-900 hover:bg-slate-800 border border-sky-500/40"
                 >
                   Step 1: Prepare Sanitized Evidence Bundle
                 </button>
@@ -1572,7 +1572,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                     {JSON.stringify(selectedAiJob.sanitized_evidence, null, 2)}
                   </pre>
 
-                  <label className="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/40 cursor-pointer">
+                  <label className="clay-card flex items-start gap-2.5 p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/40 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={aiApproveChecked}
@@ -1590,7 +1590,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                     type="button"
                     onClick={handleApproveAndRunGemini}
                     disabled={aiLoading}
-                    className="w-full py-3 rounded-xl font-semibold text-white bg-blue-600 hover:bg-blue-500 flex items-center justify-center gap-2"
+                    className="liquid-glass w-full py-3 rounded-xl font-semibold text-white bg-blue-600 hover:bg-blue-500 flex items-center justify-center gap-2"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>
@@ -1604,7 +1604,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
             </div>
 
             {/* Right Column: Generated AI Findings & Follow-Up Q&A */}
-            <div className="lg:col-span-7 p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-5">
+            <div className="clay-card lg:col-span-7 p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-lg font-bold text-white">
@@ -1632,7 +1632,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
 
               {selectedAiJob && selectedAiJob.status === 'COMPLETED' ? (
                 <div className="space-y-4">
-                  <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2">
+                  <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2">
                     <div className="flex items-center justify-between text-xs font-mono">
                       <span className="text-sky-400 font-bold">
                         OVERALL RISK: {selectedAiJob.overall_risk_level} (Score:{' '}
@@ -1650,7 +1650,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                     {(selectedAiJob.findings || []).map((f: any) => (
                       <div
                         key={f.finding_id}
-                        className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2 text-xs"
+                        className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-2 text-xs"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-bold text-white text-sm">{f.title}</span>
@@ -1709,7 +1709,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                       <button
                         type="submit"
                         disabled={followupLoading}
-                        className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white flex items-center gap-1.5"
+                        className="liquid-glass px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white flex items-center gap-1.5"
                       >
                         <Send className="w-3.5 h-3.5" />
                         <span>Ask</span>
@@ -1719,7 +1719,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                     {(selectedAiJob.qa_history || []).map((qa: any, idx: number) => (
                       <div
                         key={idx}
-                        className="p-3 rounded-xl bg-[#050A18] border border-slate-800 text-xs space-y-1.5"
+                        className="clay-card p-3 rounded-xl bg-[#050A18] border border-slate-800 text-xs space-y-1.5"
                       >
                         <div className="font-mono text-sky-400">Q: {qa.question}</div>
                         <div className="text-slate-200 whitespace-pre-line">{qa.answer}</div>
@@ -1746,7 +1746,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <form
               onSubmit={handleGenerateReport}
-              className="p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4"
+              className="clay-card p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-4"
             >
               <h2 className="text-base font-bold text-white">
                 Generate 11-Section Security Assessment Report
@@ -1761,14 +1761,14 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                 <button
                   type="submit"
                   disabled={reportGenerating}
-                  className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shrink-0"
+                  className="liquid-glass px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white shrink-0"
                 >
                   {reportGenerating ? 'Generating...' : 'Build New Report'}
                 </button>
               </div>
             </form>
 
-            <div className="p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-3">
+            <div className="clay-card p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold text-white">Compare Assessments Over Time</h2>
                 <GitCompare className="w-4 h-4 text-sky-400" />
@@ -1801,13 +1801,13 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                 <button
                   type="button"
                   onClick={handleCompareReports}
-                  className="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/30"
+                  className="liquid-glass px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 border border-sky-500/30"
                 >
                   Compare Delta
                 </button>
               </div>
               {comparisonResult && (
-                <div className="p-3 rounded-xl bg-[#050A18] border border-slate-800 text-xs font-mono text-slate-300">
+                <div className="clay-card p-3 rounded-xl bg-[#050A18] border border-slate-800 text-xs font-mono text-slate-300">
                   Trend: <strong className="text-sky-400">{comparisonResult.posture_trend}</strong> |
                   Base Score: {comparisonResult.base_risk_score} → Target Score:{' '}
                   {comparisonResult.target_risk_score} (Delta:{' '}
@@ -1822,7 +1822,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
 
           {/* Report Viewer & PDF Export */}
           {selectedReport ? (
-            <div className="p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-5">
+            <div className="clay-card p-6 rounded-2xl bg-[#080F23] border border-slate-800 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
                 <div>
                   <div className="text-xs font-mono text-sky-400">
@@ -1850,7 +1850,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                   <button
                     type="button"
                     onClick={() => handleDownloadReportPdf(selectedReport.report_id)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white"
+                    className="liquid-glass inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white"
                   >
                     <Download className="w-4 h-4" />
                     <span>Export PDF Report</span>
@@ -1859,13 +1859,13 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1.5">
+                <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1.5">
                   <div className="font-mono text-sky-400 uppercase">1. Executive Summary</div>
                   <p className="text-slate-300 leading-relaxed">
                     {selectedReport.sections?.['1_executive_summary']}
                   </p>
                 </div>
-                <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1.5">
+                <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1.5">
                   <div className="font-mono text-sky-400 uppercase">
                     4–6. Domain Security Summaries
                   </div>
@@ -1884,7 +1884,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1.5 text-xs">
+              <div className="clay-card p-4 rounded-xl bg-[#050A18] border border-slate-800 space-y-1.5 text-xs">
                 <div className="font-mono text-sky-400 uppercase">11. Assessment Limitations</div>
                 <p className="text-slate-400">
                   {selectedReport.sections?.['11_assessment_limitations']}
@@ -1892,7 +1892,7 @@ export const SOCPlatformView: React.FC<SOCPlatformViewProps> = ({
               </div>
             </div>
           ) : (
-            <div className="p-10 rounded-2xl bg-[#080F23] border border-slate-800 text-center text-xs font-mono text-slate-400">
+            <div className="clay-card p-10 rounded-2xl bg-[#080F23] border border-slate-800 text-center text-xs font-mono text-slate-400">
               No security reports generated yet. Click &ldquo;Build New Report&rdquo; above to compile an 11-section report and export it as PDF.
             </div>
           )}
